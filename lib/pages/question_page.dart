@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../models/quiz.dart';
 import '../pages/quiz_result_page.dart';
+import '../services/local_storage_service.dart';
 import '../theme/mbq_colors.dart';
 import '../widgets/answer_option_card.dart';
 
@@ -35,15 +36,26 @@ class _QuestionPageState extends State<QuestionPage> {
   // dan tidak ter-reset oleh setState timer tiap detik.
   final Map<int, TextEditingController> _essayControllers = {};
 
-  // waktu per soal; tanda "hampir habis" (merah) pada 2 detik terakhir,
-  // yaitu detik ke-19 dan ke-20 dari hitungan 20 detik per soal
-  static const int _secondsPerQuestion = 20;
-  int _remainingSeconds = _secondsPerQuestion;
+  // lama waktu per soal: diambil dari SharedPreferences (halaman Pengaturan),
+  // default 20 detik bila pengaturan belum pernah disimpan.
+  int _secondsPerQuestion = 20;
+  int _remainingSeconds = 20;
   Timer? _timer; // [Outside material] Timer dari dart:async
 
   @override
   void initState() {
     super.initState();
+    _loadTimerSetting();
+  }
+
+  // baca dulu durasi dari SharedPreferences, baru timer dimulai supaya
+  // durasi pilihan user di halaman Pengaturan langsung terpakai
+  Future<void> _loadTimerSetting() async {
+    final int seconds = await LocalStorageService.getSecondsPerQuestion();
+    if (!mounted) return;
+    setState(() {
+      _secondsPerQuestion = seconds;
+    });
     _startTimer();
   }
 
@@ -59,7 +71,7 @@ class _QuestionPageState extends State<QuestionPage> {
 
   // [Outside material] Timer.periodic (dart:async): kurangi sisa waktu 1 tiap
   // detik, berhenti sendiri saat mencapai 0. Dipanggil juga saat ganti soal
-  // supaya tiap soal selalu mendapat 20 detik penuh.
+  // supaya tiap soal selalu mendapat waktu penuh sesuai pengaturan.
   void _startTimer() {
     _timer?.cancel();
     _remainingSeconds = _secondsPerQuestion;

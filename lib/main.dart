@@ -3,12 +3,22 @@
 // 2. Daniel Revvelien (825240134)
 // 3. Rafli Tri Ramadani (825240157)
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 import 'pages/splash_page.dart';
 import 'theme/mbq_colors.dart';
 
 void main() {
+  // Plugin sqflite asli hanya ada di Android/iOS. Bila aplikasi dijalankan
+  // di web (Chrome), ganti databaseFactory ke implementasi WebAssembly
+  // supaya fitur "Kuis Saya" (SQLite) tetap berfungsi di browser.
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
   runApp(const MyApp());
 }
 

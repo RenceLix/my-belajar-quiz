@@ -35,6 +35,13 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Package untuk fitur penyimpanan & jaringan:
+  shared_preferences: ^2.3.2 # penyimpanan sederhana (nama user & detik per soal)
+  sqflite: ^2.4.1            # database SQLite (tabel kuis buatan user)
+  path: ^1.9.0               # utilitas path untuk lokasi file database
+  http: ^1.2.2               # REST API method GET (ambil soal sejarah online)
+  sqflite_common_ffi_web: ^1.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

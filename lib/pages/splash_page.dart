@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../services/local_storage_service.dart';
 import '../theme/mbq_colors.dart';
 import 'home_page.dart';
+import 'login_page.dart';
 
 // Halaman pembuka (splash): hanya logo MBQ + instruksi ketuk di bawahnya.
 // Modifikasi invert: background biru tua navy, font putih
@@ -15,11 +17,18 @@ class SplashPage extends StatelessWidget {
       // [invert] background default biru tua dari logo, bukan putih/abu
       backgroundColor: mbqNavy,
       body: GestureDetector(
-        // "Tekan di mana saja": seluruh layar menjadi area ketuk
-        onTap: () {
+        // "Tekan di mana saja": seluruh layar menjadi area ketuk.
+        // Session tetap aktif: bila ada token tersimpan (sudah pernah login),
+        // langsung masuk HomePage tanpa login ulang; bila tidak, buka LoginPage.
+        onTap: () async {
+          final String token = await LocalStorageService.getToken();
+          if (!context.mounted) return;
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const HomePage()),
+            MaterialPageRoute(
+              builder: (context) =>
+                  token.isEmpty ? const LoginPage() : const HomePage(),
+            ),
           );
         },
         // [invert] behavior opaque agar ketukan di area kosong pun terbaca

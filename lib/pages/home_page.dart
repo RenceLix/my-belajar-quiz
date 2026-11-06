@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/dummy_data.dart';
 import '../pages/my_quizzes_page.dart';
 import '../pages/online_quiz_page.dart';
+import '../pages/profile_page.dart';
 import '../pages/settings_page.dart';
 import '../pages/statistik_page.dart';
 import '../services/local_storage_service.dart';
@@ -46,6 +47,19 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text("MBQ | My Belajar Quiz"),
         actions: [
+          // ikon profil: ambil data user dengan Bearer token + tombol logout
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ProfilePage()),
+              );
+            },
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Icon(Icons.person),
+            ),
+          ),
           // ikon pengaturan (SharedPreferences); muat ulang nama setelah kembali
           GestureDetector(
             onTap: () async {

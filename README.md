@@ -33,6 +33,18 @@ SplashPage (halaman pembuka) memakai gaya invert: background-nya justru biru tua
 3. Penilaian otomatis pilihan ganda QuizResultPage (skor & jumlah benar/salah) UI + interaksi (perhitungan sederhana dengan loop dari data dummy) 
 4. Statistik hasil kuis untuk evaluasi QuizResultPage (ringkasan mini) & StatistikPage (halaman tambahan) UI only 
 
+## Fitur Tambahan: Autentikasi (Login REST API + JWT)
+
+Aplikasi menambahkan alur login sederhana dengan REST API publik **DummyJSON** (gratis, tanpa API key):
+
+1. **Login dengan REST API** — `LoginPage` mengirim `POST https://dummyjson.com/auth/login` (username & password). Gagal = pesan kesalahan; sukses = masuk HomePage.
+2. **Penyimpanan token (JWT)** — `accessToken` (JWT) dari respons API disimpan di **SharedPreferences** (`lib/services/local_storage_service.dart`).
+3. **Akses data dengan Bearer token** — `ProfilePage` memanggil `GET https://dummyjson.com/auth/me` dengan header `Authorization: Bearer <token>` untuk mengambil profil user.
+4. **Session tetap aktif** — saat aplikasi dibuka kembali, SplashPage memeriksa token: ada token → langsung HomePage (tanpa login ulang), tidak ada → LoginPage.
+5. **Logout** — tombol Logout di ProfilePage menghapus token dari SharedPreferences, lalu kembali ke LoginPage.
+
+Akun demo DummyJSON: **emilys / emilyspass** (token berlaku ±60 menit; setelah itu profil menampilkan "Session tidak valid" → Logout lalu login ulang).
+
 ## Daftar Halaman
 
 1. SplashPage (halaman pembuka) - hanya logo MBQ dan teks "Tekan dimana saja untuk lanjut kerjakan quiz"; menekan di mana saja pada layar masuk ke daftar kuis. Background biru tua-navy dengan teks putih (invert).
@@ -41,6 +53,8 @@ SplashPage (halaman pembuka) memakai gaya invert: background-nya justru biru tua
 4. QuestionPage - teks soal, kartu opsi jawaban (menyesuaikan 3 tipe soal), navigasi soal sebelumnya/berikutnya, dan timer countdown 20 detik per soal (merah + tebal pada 2 detik terakhir). Halaman wajib.
 5. QuizResultPage - skor, jumlah benar/salah, ringkasan hasil, dan mini-statistik; tombol kembali ke beranda. Halaman wajib.
 6. StatistikPage (halaman tambahan) - rekap nilai per kuis dalam bentuk bar sederhana untuk evaluasi belajar.
+7. LoginPage - form username & password; login via REST API POST (DummyJSON); gagal = pesan kesalahan; sukses = token (JWT) disimpan lalu masuk HomePage.
+8. ProfilePage - data profil user diambil dengan Bearer token (GET /auth/me); berisi tombol Logout yang menghapus token/session.
 
 ## Data Dummy (Tema: Quiz Sejarah Umum)
 
@@ -51,6 +65,11 @@ Quiz Sejarah Umum Umum 10 menit 6 soal campuran: 4 pilihan ganda, 1 benar/salah,
 
 ## Cara Menjalankan
 
-flutter doctor      # cek kesiapan lingkungan
-flutter pub get     # unduh dependency (tidak ada package eksternal, tapi tetap dijalankan)
-flutter run         # jalankan di emulator/perangkat
+```bash
+flutter doctor                              # cek kesiapan lingkungan
+flutter pub get                             # unduh dependency
+flutter run                                 # jalankan di emulator/perangkat Android
+flutter run -d chrome --web-port=9123       # atau di Chrome (pakai port tetap!)
+```
+
+> **Catatan Chrome:** gunakan `--web-port=9123` (port tetap). Port yang berubah tiap run membuat browser menganggapnya situs berbeda, sehingga penyimpanan (nama user, token login, kuis buatan sendiri) terlihat hilang saat debug dijalankan ulang. Di emulator Android data selalu tersimpan di perangkat.

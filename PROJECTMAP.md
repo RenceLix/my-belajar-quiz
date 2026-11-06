@@ -839,3 +839,39 @@ MaterialApp(
 5. **Kode harus lengkap dan runnable**: setiap file dengan `import` yang benar, tanpa placeholder `// TODO`, tanpa package eksternal; aplikasi harus jalan setelah semua file dibuat.
 6. **Komentar kode berbahasa Indonesia**, identifier bahasa Inggris, `const` di mana memungkinkan, konsisten dengan design system (spacing kelipatan 8, radius 12, palet navy-putih dari logo MBQ).
 7. Jika ada kebutuhan di luar rencana (mis. user minta fitur baru), tawarkan versi paling sederhana dalam materi dulu, dan tandai bagian di luar materi dengan label yang sama.
+
+---
+
+## 14. Tambahan Fase Auth: Login REST API + JWT + Session
+
+Fase lanjutan setelah UTS: fitur autentikasi sederhana dengan API publik **DummyJSON** (gratis, tanpa API key, respons JWT asli). Prinsip yang sama: **sesederhana mungkin**, komentar bahasa Indonesia, konsisten dengan design system navy-putih MBQ.
+
+### Alur Auth
+
+```mermaid
+flowchart TD
+    S[SplashPage] -- "ketuk -> cek token" --> T{token ada?}
+    T -- "ya (session aktif)" --> H[HomePage]
+    T -- "tidak" --> L[LoginPage]
+    L -- "POST /auth/login sukses -> token disimpan" --> H
+    H -- "ikon person di AppBar" --> P[ProfilePage: GET /auth/me dengan Bearer token]
+    P -- "Logout -> hapus token" --> L
+```
+
+### File Baru / Diubah
+
+| File | Isi |
+|---|---|
+| `models/user.dart` | class User + `fromJson` (id, username, email, nama, foto) |
+| `services/auth_service.dart` | `login()` (POST /auth/login → simpan JWT), `fetchProfile()` (GET /auth/me, header Bearer), `logout()` (hapus token) |
+| `services/local_storage_service.dart` | + `getToken` / `setToken` / `clearToken` (JWT di SharedPreferences) |
+| `pages/login_page.dart` | form login; loading di tombol; pesan kesalahan; sukses → `pushAndRemoveUntil` ke Home |
+| `pages/profile_page.dart` | profil via FutureBuilder (loading / gagal / sukses) + tombol Logout |
+| `pages/splash_page.dart` | onTap: cek token → `HomePage` (session aktif) atau `LoginPage` |
+| `pages/home_page.dart` | + ikon person di AppBar → ProfilePage |
+
+### Endpoint (DummyJSON)
+
+- `POST https://dummyjson.com/auth/login` — body `{"username","password"}` → `accessToken` (JWT). Akun demo: `emilys / emilyspass`.
+- `GET https://dummyjson.com/auth/me` — header `Authorization: Bearer <token>` → profil user. Token berlaku ±60 menit; kadaluarsa → profil menampilkan "Session tidak valid" → Logout lalu login ulang.
+

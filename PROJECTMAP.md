@@ -867,6 +867,7 @@ flowchart TD
 | `services/local_storage_service.dart` | + `getToken` / `setToken` / `clearToken` (JWT di SharedPreferences) |
 | `pages/login_page.dart` | form login; loading di tombol; pesan kesalahan; sukses → `pushAndRemoveUntil` ke Home |
 | `pages/profile_page.dart` | profil via FutureBuilder (loading / gagal / sukses) + tombol Logout |
+| `pages/register_page.dart` | form registrasi: nama/username/password -> tabel users (SQLite) -> auto-login |
 | `pages/splash_page.dart` | onTap: cek token → `HomePage` (session aktif) atau `LoginPage` |
 | `pages/home_page.dart` | + ikon person di AppBar → ProfilePage |
 
@@ -874,4 +875,9 @@ flowchart TD
 
 - `POST https://dummyjson.com/auth/login` — body `{"username","password"}` → `accessToken` (JWT). Akun demo: `emilys / emilyspass`.
 - `GET https://dummyjson.com/auth/me` — header `Authorization: Bearer <token>` → profil user. Token berlaku ±60 menit; kadaluarsa → profil menampilkan "Session tidak valid" → Logout lalu login ulang.
+
+### Registrasi Lokal (tambahan)
+
+- DummyJSON tidak menerima akun baru (`/users/add` hanya simulasi, tetap tidak bisa login) → akun registrasi disimpan di **tabel `users`** (SQLite, ditambah pada versi 2 database: `id, name, username UNIQUE, password`).
+- Login bersifat **hibrid**: coba API dulu → kalau ditolak cek tabel `users` lokal. Token akun lokal berawalan `local:` dan profilnya dibaca dari SQLite, bukan `/auth/me`.
 

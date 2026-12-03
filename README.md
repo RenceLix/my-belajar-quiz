@@ -42,6 +42,7 @@ Aplikasi menambahkan alur login sederhana dengan REST API publik **DummyJSON** (
 3. **Akses data dengan Bearer token** — `ProfilePage` memanggil `GET https://dummyjson.com/auth/me` dengan header `Authorization: Bearer <token>` untuk mengambil profil user.
 4. **Session tetap aktif** — saat aplikasi dibuka kembali, SplashPage memeriksa token: ada token → langsung HomePage (tanpa login ulang), tidak ada → LoginPage.
 5. **Logout** — tombol Logout di ProfilePage menghapus token dari SharedPreferences, lalu kembali ke LoginPage.
+6. **Registrasi akun lokal** — "Belum punya akun? Daftar di sini" di LoginPage membuka form pendaftaran (nama, username, password). Akun disimpan di tabel `users` (SQLite) lalu langsung login. Saat login, akun API dicek lebih dulu, baru akun lokal (hibrid); profil akun lokal dibaca dari SQLite.
 
 Akun demo DummyJSON: **emilys / emilyspass** (token berlaku ±60 menit; setelah itu profil menampilkan "Session tidak valid" → Logout lalu login ulang).
 

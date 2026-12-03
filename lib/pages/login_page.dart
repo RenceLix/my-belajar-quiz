@@ -8,6 +8,7 @@ import '../services/auth_service.dart';
 import '../services/local_storage_service.dart';
 import '../theme/mbq_colors.dart';
 import 'home_page.dart';
+import 'register_page.dart';
 
 // Halaman Login (REST API POST).
 class LoginPage extends StatefulWidget {
@@ -127,6 +128,22 @@ class _LoginPageState extends State<LoginPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Text("Login"),
+            ),
+            const SizedBox(height: 16),
+            // pindah ke halaman registrasi (akun lokal SQLite)
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const RegisterPage(),
+                  ),
+                );
+              },
+              child: const Text(
+                "Belum punya akun? Daftar di sini",
+                style: TextStyle(color: Colors.white70),
+              ),
             ),
           ],
         ),

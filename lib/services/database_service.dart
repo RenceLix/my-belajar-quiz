@@ -1,10 +1,7 @@
 // Service database SQLite menggunakan package sqflite.
-// Database: mbq.db, satu tabel: my_quizzes (kuis buatan user
-// dari fitur "Kuis Saya"). Semua operasi CRUD ada di sini:
-// Create  -> insertQuiz
-// Read    -> getQuizzes
-// Update  -> updateQuiz
-// Delete  -> deleteQuiz
+// Database: mbq.db, dua tabel:
+// - my_quizzes : kuis buatan user (fitur "Kuis Saya") + operasi CRUD
+// - users      : akun hasil registrasi lokal (fitur Registrasi)
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -20,11 +17,11 @@ class DatabaseService {
     final String path = join(databasesPath, 'mbq.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (Database db, int version) async {
         // dibuat sekali saat database pertama kali dibuat
         await db.execute('''
-          CREATE TABLE my_quizzes (
+          CREATE TABLE IF NOT EXISTS my_quizzes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
             description TEXT NOT NULL,
@@ -34,6 +31,29 @@ class DatabaseService {
             created_at TEXT NOT NULL
           )
         ''');
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            username TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL
+          )
+        ''');
+      },
+      // dijalankan saat versi database naik (aplikasi di-update).
+      // versi 1 -> 2: menambah tabel users untuk registrasi lokal,
+      // sehingga data kuis lama di perangkat user tidak hilang
+      onUpgrade: (Database db, int oldVersion, int newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              username TEXT NOT NULL UNIQUE,
+              password TEXT NOT NULL
+            )
+          ''');
+        }
       },
     );
   }
@@ -76,5 +96,37 @@ class DatabaseService {
       where: 'id = ?',
       whereArgs: [id],
     );
+  }
+
+  // ---- tabel users (fitur registrasi lokal) ----
+
+  // READ: ambil satu user berdasarkan username; null bila tidak ada
+  static Future<Map<String, dynamic>?> getUserByUsername(
+    String username,
+  ) async {
+    final Database db = await database;
+    final List<Map<String, dynamic>> rows = await db.query(
+      'users',
+      where: 'username = ?',
+      whereArgs: [username],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  // CREATE: simpan akun registrasi baru.
+  // Catatan pembelajaran: di aplikasi nyata password WAJIB di-hash
+  // (mis. bcrypt) sebelum disimpan; di sini disederhanakan agar mudah dipelajari.
+  static Future<void> insertUser(
+    String name,
+    String username,
+    String password,
+  ) async {
+    final Database db = await database;
+    await db.insert('users', {
+      'name': name,
+      'username': username,
+      'password': password,
+    });
   }
 }
